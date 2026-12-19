@@ -43,7 +43,12 @@ export async function POST(req: Request) {
       contactWay: ContactWay;
     };
 
+    if (body.phone?.startsWith("+7")) {
+      return NextResponse.json({ message: "Access denied" }, { status: 403 });
+    }
+
     const headers = await getLocation(req);
+    console.log(headers);
 
     if (headers.country === "RU") {
       return NextResponse.json({ message: "Access denied" }, { status: 403 });
