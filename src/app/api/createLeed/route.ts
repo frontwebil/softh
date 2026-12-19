@@ -49,14 +49,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Access denied" }, { status: 403 });
     }
 
-    if (headers.ip) {
-      const response = await fetch(`https://ipwho.is/${headers.ip}`);
-      const location = await response.json();
-      console.log("IPWHORES:", location);
+    try {
+      if (headers.ip) {
+        const response = await fetch(`https://ipwho.is/${headers.ip}`);
+        const location = await response.json();
 
-      if (location.country_code === "RU") {
-        return NextResponse.json({ message: "Access denied" }, { status: 403 });
+        console.log("IPWHOIS:", location);
+
+        if (location.country_code === "RU") {
+          return NextResponse.json(
+            { message: "Access denied" },
+            { status: 403 },
+          );
+        }
       }
+    } catch (error) {
+      console.error("IP geolocation error:", error);
     }
 
     const { name, phone, message, contactWay } = body;
