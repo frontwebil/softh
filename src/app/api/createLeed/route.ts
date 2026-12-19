@@ -108,22 +108,23 @@ export async function POST(req: Request) {
 
     console.log(messageTelegram);
 
-    // const telegramResponse = await fetch(
-    //   `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
-    //   {
-    //     method: "POST",
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //     body: JSON.stringify({
-    //       chat_id: TELEGRAM_CHAT_ID,
-    //       text: messageTelegram,
-    //       parse_mode: "HTML",
-    //     }),
-    //   },
-    // );
+    const telegramResponse = await fetch(
+      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          chat_id: TELEGRAM_CHAT_ID,
+          text: messageTelegram,
+          parse_mode: "HTML",
+        }),
+      },
+    );
 
-    // const telegramData = await telegramResponse.json();
+    const telegramData = await telegramResponse.json();
+    console.log(telegramData);
 
     return NextResponse.json({
       success: true,
