@@ -3,6 +3,30 @@ type ContactWay = "phoneCall" | "telegram" | "viber" | "whatsapp";
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
+function getLocation(request: Request) {
+  const headers = request.headers;
+
+  const country =
+    headers.get("cf-ipcountry") ??
+    headers.get("x-vercel-ip-country") ??
+    headers.get("x-country-code") ??
+    "unknown";
+
+  const ip =
+    headers.get("x-forwarded-for") ?? headers.get("x-real-ip") ?? "unknown";
+
+  const region =
+    headers.get("cf-region") ?? headers.get("x-vercel-ip-region") ?? "unknown";
+
+  return {
+    country,
+    region,
+    ip,
+    language: headers.get("accept-language") ?? "unknown",
+    userAgent: headers.get("user-agent") ?? "unknown",
+  };
+}
+
 function escapeHtml(value: string) {
   return value
     .replace(/&/g, "&amp;")
@@ -18,6 +42,10 @@ export async function POST(req: Request) {
       message?: string;
       contactWay: ContactWay;
     };
+
+    const headers = await getLocation(req);
+
+    console.log(headers);
 
     const { name, phone, message, contactWay } = body;
 
@@ -55,23 +83,22 @@ export async function POST(req: Request) {
 
     console.log(messageTelegram);
 
-    const telegramResponse = await fetch(
-      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          chat_id: TELEGRAM_CHAT_ID,
-          text: messageTelegram,
-          parse_mode: "HTML",
-        }),
-      },
-    );
+    // const telegramResponse = await fetch(
+    //   `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+    //   {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //     body: JSON.stringify({
+    //       chat_id: TELEGRAM_CHAT_ID,
+    //       text: messageTelegram,
+    //       parse_mode: "HTML",
+    //     }),
+    //   },
+    // );
 
-    const telegramData = await telegramResponse.json();
-    console.log(telegramData);
+    // const telegramData = await telegramResponse.json();
 
     return NextResponse.json({
       success: true,
