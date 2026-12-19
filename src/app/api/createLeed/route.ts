@@ -45,7 +45,19 @@ export async function POST(req: Request) {
 
     const headers = await getLocation(req);
 
-    console.log(headers);
+    if (headers.country === "RU") {
+      return NextResponse.json({ message: "Access denied" }, { status: 403 });
+    }
+
+    if (headers.ip) {
+      const response = await fetch(`https://ipwho.is/${headers.ip}`);
+      const location = await response.json();
+      console.log("IPWHORES:", location);
+
+      if (location.country_code === "RU") {
+        return NextResponse.json({ message: "Access denied" }, { status: 403 });
+      }
+    }
 
     const { name, phone, message, contactWay } = body;
 
